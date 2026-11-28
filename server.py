@@ -25,6 +25,7 @@ import anthropic
 import httpx
 import uvicorn
 from mcp.server.fastmcp import FastMCP
+from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import ToolAnnotations
 
 # ---------------------------------------------------------------- config
@@ -37,7 +38,15 @@ API_VERSION = os.environ.get("SHOPIFY_API_VERSION", "2026-10").strip()
 
 READ_ONLY = ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=False)
 
-mcp = FastMCP("Kindly Guides", stateless_http=True, json_response=True)
+# Public server behind Render's domain: allow any Host header.
+# Access is protected by the secret path instead.
+mcp = FastMCP(
+    "Kindly Guides",
+    host="0.0.0.0",
+    stateless_http=True,
+    json_response=True,
+    transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False),
+)
 
 
 # ---------------------------------------------------------------- shopify
